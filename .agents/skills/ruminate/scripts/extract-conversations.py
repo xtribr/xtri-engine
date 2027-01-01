@@ -30,7 +30,7 @@ from datetime import date, datetime
 def extract_messages(fpath: str) -> list[str]:
     """Extract user and assistant text messages from a JSONL conversation file."""
     messages = []
-    with open(fpath) as f:
+    with open(fpath, encoding="utf-8", errors="replace") as f:
         for line in f:
             try:
                 d = json.loads(line)
@@ -49,7 +49,9 @@ def extract_messages(fpath: str) -> list[str]:
             elif isinstance(content, list):
                 for c in content:
                     if isinstance(c, dict) and c.get("type") == "text":
-                        texts.append(c["text"])
+                        text = c.get("text")
+                        if isinstance(text, str):
+                            texts.append(text)
 
             for t in texts:
                 clean = t.strip()
@@ -88,11 +90,14 @@ def main():
 
     args = parser.parse_args()
 
+    if args.batches < 1:
+        parser.error("--batches must be >= 1")
+
     os.makedirs(args.output_dir, exist_ok=True)
 
     # Find conversation files, applying size and date filters
     files = []
-    for f in glob.glob(f"{args.project_dir}/*.jsonl"):
+    for f in glob.glob(os.path.join(glob.escape(args.project_dir), "*.jsonl")):
         if os.path.getsize(f) < args.min_size:
             continue
         if args.from_date or args.to_date:
@@ -121,7 +126,7 @@ def main():
         out_path = f"{args.output_dir}/{idx:03d}_{fname}.txt"
         messages = extract_messages(fpath)
         if messages:
-            with open(out_path, "w") as out:
+            with open(out_path, "w", encoding="utf-8") as out:
                 out.write("\n\n".join(messages))
             extracted.append(out_path)
 
@@ -137,7 +142,7 @@ def main():
         if not batch_files:
             continue
         manifest = f"{batch_dir}/batch_{b}.txt"
-        with open(manifest, "w") as mf:
+        with open(manifest, "w", encoding="utf-8") as mf:
             mf.write("\n".join(batch_files) + "\n")
         print(f"Batch {b}: {len(batch_files)} conversations", file=sys.stderr)
 

@@ -12,6 +12,9 @@ fi
 set -euo pipefail
 
 BRAIN_DIR="${1:-${CLAUDE_PROJECT_DIR:-$(pwd)}/brain}"
+while [ "$BRAIN_DIR" != "/" ] && [ "${BRAIN_DIR%/}" != "$BRAIN_DIR" ]; do
+    BRAIN_DIR="${BRAIN_DIR%/}"
+done
 INDEX="${BRAIN_DIR}/index.md"
 
 [ -d "$BRAIN_DIR" ] || exit 0
@@ -40,7 +43,7 @@ dirs=$(printf '%s\n' "$disk" | grep '/' | sed 's|/.*||' | sort -u || true)
 {
     echo "# Brain"
     for section in $dirs; do
-        files=$(printf '%s\n' "$disk" | grep "^${section}\(/\|$\)" || true)
+        files=$(printf '%s\n' "$disk" | grep -E "^${section}(/|$)" || true)
         [ -z "$files" ] && continue
         header="$(printf '%s' "$section" | awk '{print toupper(substr($0,1,1)) substr($0,2)}')"
         printf '\n## %s\n' "$header"

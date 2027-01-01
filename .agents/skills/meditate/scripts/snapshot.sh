@@ -3,8 +3,15 @@
 # Usage: snapshot.sh <dir> <output-file>
 # Each file is delimited with === path === headers.
 
+set -eu
+
 dir="${1:?Usage: snapshot.sh <dir> <output-file>}"
 output="${2:?Usage: snapshot.sh <dir> <output-file>}"
+
+if [ ! -d "$dir" ]; then
+  echo "Dir not found: $dir" >&2
+  exit 1
+fi
 
 : > "$output"
 

@@ -14,8 +14,11 @@ description: >-
 ### 1. Build snapshots
 
 ```bash
-sh scripts/brain/snapshot.sh brain/ /tmp/brain-snapshot.md
-sh scripts/brain/snapshot.sh .agents/skills/ /tmp/skills-snapshot.md
+SNAP_DIR="$(mktemp -d)"
+BRAIN_SNAP="$SNAP_DIR/brain-snapshot.md"
+SKILLS_SNAP="$SNAP_DIR/skills-snapshot.md"
+sh scripts/brain/snapshot.sh brain "$BRAIN_SNAP"
+sh scripts/brain/snapshot.sh .agents/skills "$SKILLS_SNAP"
 ```
 
 Files are delimited with `=== path/to/file.md ===` headers. Also locate any active instruction files (`AGENTS.md`, `GEMINI.md`, `CLAUDE.md`) and native memory exports (e.g., Tucano `remember` / Wiki index if applicable).
@@ -43,7 +46,7 @@ Present the user with a consolidated summary. See `references/agents.md` for the
 
 ### 5. Route skill-specific learnings
 
-Check all reports for findings that belong in skill files, not `brain/`. Update the skill's SKILL.md or references/ directly. Read the skill first to avoid duplication.
+Check all reports for findings that belong in skill files, not `brain/`. Propose updates to `.agents/skills/<skill>/SKILL.md` or `references/` via a clean branch/PR with `@revisorgemini` review (repo skills) or via `propose_skill` for Xandão's approval (Tucano skills) — never bypass human approval. Read the skill first to avoid duplication.
 
 ### 6. Apply changes
 
@@ -65,7 +68,7 @@ Route changes according to XTRI governance:
 
 ### 7. Housekeep
 
-Update `brain/index.md` for any files added or removed.
+Update `brain/index.md` for any files added or removed. Remove the temporary snapshot directory (`rm -rf "$SNAP_DIR"`).
 
 ## Summary
 

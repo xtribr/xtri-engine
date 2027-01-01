@@ -13,7 +13,7 @@ Mine conversation history for brain-worthy knowledge that was never captured. Co
 
 ### 1. Read the brain
 
-Build a brain snapshot: `sh .agents/skills/meditate/scripts/snapshot.sh brain/ /tmp/brain-snapshot-ruminate.md`. Pass the snapshot path to each analysis agent. This avoids loading the full brain into the ruminate orchestrator's context.
+Build a brain snapshot in a unique temporary directory: `SNAP_DIR="$(mktemp -d)" && sh .agents/skills/meditate/scripts/snapshot.sh brain "$SNAP_DIR/brain-snapshot.md"`. Pass the snapshot path to each analysis agent. This avoids loading the full brain into the ruminate orchestrator's context.
 
 ### 2. Locate conversations
 
@@ -35,7 +35,7 @@ Choose N based on the number of conversations found: ~1 batch per 20 conversatio
 
 ### 4. Spawn analysis team
 
-Spawn N parallel analysis agents (one per batch) using **exclusively Codex or Gemini models** (never o agente/Opus in the XTRI fleet). In Tucano, use `delegate` only when authorized; in T3 Code, use parallel Codex/Gemini workers.
+Spawn N parallel analysis agents (one per batch) using **exclusively Codex or Gemini models** (never Claude/Opus in the XTRI fleet). In Tucano, use `delegate` only when authorized; in T3 Code, use parallel Codex/Gemini workers.
 
 Each agent's prompt should include:
 
@@ -68,7 +68,7 @@ After all agents complete, read all findings files. Cross-reference with existin
 
 Present findings to the user in a table with columns: finding, frequency/evidence, and proposed action. Be honest about which findings are one-offs vs. recurring patterns — let the user decide what's worth adding.
 
-**Route skill-specific learnings.** Check if any findings are about how a specific skill should work — its process, prompts, edge cases, or troubleshooting. Update the skill's SKILL.md directly. Read the skill first to avoid duplicating or contradicting existing content.
+**Route skill-specific learnings.** Check if any findings are about how a specific skill should work — its process, prompts, edge cases, or troubleshooting. Propose updates to the skill's `SKILL.md` via a clean branch/PR with `@revisorgemini` review (repo skills) or `propose_skill` (Tucano skills), requiring Xandão's written approval. Read the skill first to avoid duplicating or contradicting existing content.
 
 Apply only the changes the user approves. Follow brain writing conventions:
 
@@ -82,7 +82,7 @@ Apply only the changes the user approves. Follow brain writing conventions:
 Remove the temporary extraction directory:
 
 ```bash
-rm -rf "$OUT_DIR"
+rm -rf "$OUT_DIR" "$SNAP_DIR"
 ```
 
 ## Guidelines

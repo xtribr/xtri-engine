@@ -46,7 +46,7 @@ Check installed skills (`.agents/skills/`, and optional `.claude/skills/`) for a
 
 **Invoke matched skills now** — read their output and use domain guidance to inform your review.
 
-For domains not covered by installed skills, use `find-skills` to search for a relevant skill.
+For domains not covered by installed skills, do **not** install third-party skills automatically; note the missing domain coverage in the review so Xandão can approve adding a skill if needed.
 
 ## Step 5 — Assessment Pipeline
 

@@ -57,7 +57,7 @@ Run multiple agents in parallel when investigating independent areas.
 
 Check installed skills (`.agents/skills/`, `.claude/skills/`) for any that match the plan's domain. **Invoke matched skills** — read their output and incorporate domain guidance into the plan.
 
-If the plan touches a domain **not covered** by installed skills, use `find-skills` to search for a relevant skill. If one is found, install it (project-local) and incorporate its guidance. Note what was installed so the user can see it. After the plan is written, delete any one-off skills that won't be needed again.
+If the plan touches a domain **not covered** by installed skills, do **not** auto-install or delete third-party skills (`find-skills`). Document the missing capability in the plan's **Applicable skills** section so Xandão can review and approve adding a skill via PR or `propose_skill` (per `brain/principles/never-block-on-the-human.md`).
 
 ## Step 5 — Write the Plan
 
@@ -147,7 +147,7 @@ Per prove-it-works: "it compiles" is not verification. Every phase must describe
 
 Update `brain/plans/index.md` with a wikilink to the new plan's overview.
 
-Do NOT edit `brain/index.md` — the auto-index hook maintains it automatically.
+Then run `bash scripts/brain/auto-index-brain.sh brain` to refresh `brain/index.md` — do not hand-edit `brain/index.md` and do not assume `.claude/hooks/` is installed.
 
 ## Step 8 — Present to User
 
